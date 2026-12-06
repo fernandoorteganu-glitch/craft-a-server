@@ -797,22 +797,23 @@ async fn only_valid_names_reach_the_console_and_only_whitelisted_commands() -> T
     let before = rcon_commands(&h).len();
     post(&h, &s, "/players/whitelist/add", "name=Steve_1").await;
     post(&h, &s, "/players/kick", "name=Alex").await;
-    post(&h, &s, "/players/whitelist/remove", "name=Steve_1").await;
     post(&h, &s, "/players/op", "name=Alex").await;
     post(&h, &s, "/players/deop", "name=Alex").await;
     post(&h, &s, "/players/ban", "name=Alex").await;
     post(&h, &s, "/players/unban", "name=Alex").await;
+    // Last, so its notice is the one the page shows below.
+    post(&h, &s, "/players/whitelist/remove", "name=Steve_1").await;
     let sent: Vec<String> = rcon_commands(&h).split_off(before);
     assert_eq!(
         sent,
         vec![
             "whitelist add Steve_1",
             "kick Alex",
-            "whitelist remove Steve_1",
             "op Alex",
             "deop Alex",
             "ban Alex",
-            "pardon Alex"
+            "pardon Alex",
+            "whitelist remove Steve_1"
         ]
     );
     // Each name is exactly the allowed shape.
