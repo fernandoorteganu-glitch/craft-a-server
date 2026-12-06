@@ -630,6 +630,8 @@ fn console_command(action: ConsoleAction, player: Option<String>) -> Result<Cons
         ConsoleAction::WhitelistAdd => Console::WhitelistAdd(need(player)?),
         ConsoleAction::WhitelistRemove => Console::WhitelistRemove(need(player)?),
         ConsoleAction::Kick => Console::Kick(need(player)?),
+        ConsoleAction::Op => Console::Op(need(player)?),
+        ConsoleAction::Deop => Console::Deop(need(player)?),
         ConsoleAction::WhitelistList => Console::WhitelistList,
     })
 }

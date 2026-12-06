@@ -1346,6 +1346,8 @@ const EXPECTED_ROUTES: &[(&str, Access, &[Method])] = &[
         &[Method::POST],
     ),
     ("/players/kick", Access::Session, &[Method::POST]),
+    ("/players/op", Access::Session, &[Method::POST]),
+    ("/players/deop", Access::Session, &[Method::POST]),
     ("/logs", Access::Session, &[Method::GET]),
     ("/logs/tail", Access::Session, &[Method::GET]),
     ("/mods", Access::Session, &[Method::GET]),

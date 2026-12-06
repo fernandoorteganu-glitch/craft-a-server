@@ -110,6 +110,10 @@ pub enum Cmd {
     },
     /// Kick a player from a running server.
     Kick { id: String, player: String },
+    /// Make a player an operator (admin) of a running server.
+    Op { id: String, player: String },
+    /// Remove operator (admin) rights from a player.
+    Deop { id: String, player: String },
     /// Print versions, server states and recent events.
     Diagnose,
     /// Show a one-time code to pair a phone with the web panel.
@@ -286,6 +290,8 @@ impl Cmd {
                 },
             },
             Cmd::Kick { id, player } => console(id, ConsoleAction::Kick, player),
+            Cmd::Op { id, player } => console(id, ConsoleAction::Op, player),
+            Cmd::Deop { id, player } => console(id, ConsoleAction::Deop, player),
             Cmd::Diagnose => Command::Diagnose {},
             Cmd::Pair => Command::Pair {},
             Cmd::Devices { action } => match action {
@@ -592,8 +598,18 @@ mod tests {
             parse(&["kick", "s1", "Steve"])?.command.to_command(),
             want(ConsoleAction::Kick, Some("Steve"))
         );
+        assert_eq!(
+            parse(&["op", "s1", "Steve"])?.command.to_command(),
+            want(ConsoleAction::Op, Some("Steve"))
+        );
+        assert_eq!(
+            parse(&["deop", "s1", "Steve"])?.command.to_command(),
+            want(ConsoleAction::Deop, Some("Steve"))
+        );
         assert!(parse(&["whitelist", "add", "s1"]).is_err());
         assert!(parse(&["kick", "s1"]).is_err());
+        assert!(parse(&["op", "s1"]).is_err());
+        assert!(parse(&["deop", "s1"]).is_err());
         Ok(())
     }
 

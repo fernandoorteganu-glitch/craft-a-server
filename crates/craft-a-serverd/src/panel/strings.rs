@@ -169,6 +169,11 @@ pub const PLAYERS_NEED_RUNNING: &str = "Start the server to manage players.";
 pub const PLAYERS_ADDED: &str = "Added to the list";
 pub const PLAYERS_REMOVED: &str = "Removed from the list";
 pub const PLAYERS_KICKED: &str = "Kick sent";
+pub const PLAYERS_ADMIN: &str = "Admin";
+pub const PLAYERS_OP: &str = "Make admin";
+pub const PLAYERS_DEOP: &str = "Remove admin";
+pub const PLAYERS_OPPED: &str = "Made admin";
+pub const PLAYERS_DEOPPED: &str = "Admin rights removed";
 pub const ERR_PLAYER_NAME: &str = "Player names are 3 to 16 letters, digits or underscores";
 
 // Logs

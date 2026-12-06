@@ -187,7 +187,14 @@ pub struct PlayersBody<'a> {
     pub banner: Banner,
     pub csrf_token: &'a str,
     pub running: bool,
-    pub players: Vec<String>,
+    pub players: Vec<PlayerRow>,
+}
+
+/// One listed player and whether they are an operator (admin).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayerRow {
+    pub name: String,
+    pub admin: bool,
 }
 
 #[derive(Template, Debug)]

@@ -33,6 +33,8 @@ pub enum ConsoleAction {
     WhitelistAdd,
     WhitelistRemove,
     Kick,
+    Op,
+    Deop,
     WhitelistList,
 }
 
@@ -981,7 +983,7 @@ mod tests {
         for line in [
             r#"{"cmd":{"type":"start"}}"#,
             r#"{"cmd":{"type":"logs_tail","id":"s1","lines":"many"}}"#,
-            r#"{"cmd":{"type":"console","id":"s1","action":"op"}}"#,
+            r#"{"cmd":{"type":"console","id":"s1","action":"ban"}}"#,
             r#"{"id":"x","cmd":{"type":"ping"}}"#,
             r#"{}"#,
             "not json",

@@ -77,6 +77,8 @@ If `craft-a-server.local` does not open on your phone (some Android versions), u
 
 From the panel you create the server (you accept the Minecraft EULA yourself), add friends to the whitelist, install mods from Modrinth, take and restore backups, see how much memory, processor and disk the server and the machine use right now (Performance), choose the view distance (4 to 16 chunks, applied at the next start), import an existing world from a .zip (see below), and optionally turn on online play through playit.gg. The same two are on the command line: `craft-a-server resources <server>` and `craft-a-server view-distance <server> [4-16]`.
 
+On the Players page you can also make a player an admin (operator) or remove their admin rights; admins are marked there. On the command line: `craft-a-server op <server> <player>` and `craft-a-server deop <server> <player>` (the server must be running). Other player commands: `whitelist add|remove|list <server> [player]` and `kick <server> <player>`.
+
 ## Import an existing world
 
 On the **World** screen of the panel (open it from your computer's browser if you prefer), upload a `.zip` of a Minecraft world or of a whole server folder. The panel shows what it found and asks you to confirm before it changes anything.

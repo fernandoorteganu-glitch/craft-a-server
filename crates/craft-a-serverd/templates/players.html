@@ -19,9 +19,15 @@
 <ul class="list">
 {% for p in players %}
 <li class="row">
-<div class="grow"><strong>{{ p }}</strong></div>
-<form method="post" action="/players/kick">{{ m::csrf_field(csrf_token) }}<input type="hidden" name="name" value="{{ p }}"><button type="submit" class="btn btn-secondary">{{ crate::panel::strings::PLAYERS_KICK }}</button></form>
-<form method="post" action="/players/whitelist/remove">{{ m::csrf_field(csrf_token) }}<input type="hidden" name="name" value="{{ p }}"><button type="submit" class="btn btn-secondary">{{ crate::panel::strings::PLAYERS_REMOVE }}</button></form>
+<div class="grow"><strong>{{ p.name }}</strong>{% if p.admin %} <span class="note">{{ crate::panel::strings::PLAYERS_ADMIN }}</span>{% endif %}</div>
+<form method="post" action="/players/kick">{{ m::csrf_field(csrf_token) }}<input type="hidden" name="name" value="{{ p.name }}"><button type="submit" class="btn btn-secondary">{{ crate::panel::strings::PLAYERS_KICK }}</button></form>
+{% if p.admin %}
+<form method="post" action="/players/deop">{{ m::csrf_field(csrf_token) }}<input type="hidden" name="name" value="{{ p.name }}"><button type="submit" class="btn btn-secondary">{{ crate::panel::strings::PLAYERS_DEOP }}</button></form>
+{% else %}
+<form method="post" action="/players/op">{{ m::csrf_field(csrf_token) }}<input type="hidden" name="name" value="{{ p.name }}"><button type="submit" class="btn btn-secondary">{{ crate::panel::strings::PLAYERS_OP }}</button></form>
+{% endif %}
+<form method="post" action="/players/deop">{{ m::csrf_field(csrf_token) }}<input type="hidden" name="name" value="{{ p.name }}"><button type="submit" class="btn btn-secondary">{{ crate::panel::strings::PLAYERS_DEOP }}</button></form>
+<form method="post" action="/players/whitelist/remove">{{ m::csrf_field(csrf_token) }}<input type="hidden" name="name" value="{{ p.name }}"><button type="submit" class="btn btn-secondary">{{ crate::panel::strings::PLAYERS_REMOVE }}</button></form>
 </li>
 {% endfor %}
 </ul>

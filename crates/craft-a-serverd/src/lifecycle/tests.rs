@@ -341,6 +341,59 @@ async fn console_only_accepts_valid_player_names() -> TestResult {
 }
 
 #[tokio::test]
+async fn op_and_deop_send_their_commands_and_validate_names() -> TestResult {
+    let h = harness();
+    let id = running_server(&h).await?;
+    h.svc.console(&id, &Console::Op("Steve_01".into())).await?;
+    h.svc
+        .console(&id, &Console::Deop("Steve_01".into()))
+        .await?;
+    let sent = commands(&h.rt);
+    assert!(sent.contains(&"op Steve_01".to_owned()));
+    assert!(sent.contains(&"deop Steve_01".to_owned()));
+    let before = sent.len();
+    for bad in [
+        "",
+        "ab",
+        "a b",
+        "x; stop",
+        "name
+",
+        "waytoolongname_12345",
+    ] {
+        assert!(h.svc.console(&id, &Console::Op(bad.into())).await.is_err());
+        assert!(
+            h.svc
+                .console(&id, &Console::Deop(bad.into()))
+                .await
+                .is_err()
+        );
+    }
+    assert_eq!(commands(&h.rt).len(), before, "no bad name may reach RCON");
+    Ok(())
+}
+
+#[tokio::test]
+async fn operators_come_from_ops_json_and_bad_files_mean_nobody() -> TestResult {
+    let h = harness();
+    let row = h.svc.create_server("A", "26.3", true).await?;
+    let ops = h.svc.data_dir(&row.id).join("ops.json");
+    assert!(h.svc.operators(&row.id).is_empty(), "no file yet");
+    write(
+        &ops,
+        r#"[{"uuid":"u1","name":"Alice","level":4,"bypassesPlayerLimit":false},
+            {"uuid":"u2","name":"bad name!","level":4},
+            {"uuid":"u3","name":"Bob_2","level":2}]"#,
+    )?;
+    assert_eq!(h.svc.operators(&row.id), vec!["Alice", "Bob_2"]);
+    write(&ops, "not json")?;
+    assert!(h.svc.operators(&row.id).is_empty());
+    write(&ops, r#"{"not":"a list"}"#)?;
+    assert!(h.svc.operators(&row.id).is_empty());
+    Ok(())
+}
+
+#[tokio::test]
 async fn delete_removes_data_and_backups() -> TestResult {
     let h = harness();
     let row = h.svc.create_server("A", "26.3", true).await?;

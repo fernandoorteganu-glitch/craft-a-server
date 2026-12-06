@@ -1,6 +1,6 @@
 # Releasing craft-a-server
 
-Maintainer guide. Status: the pipeline is written and its scripts are tested locally, but it has **never run on GitHub** (there is no remote yet) and **no signing key exists**. Until the steps in "One-time setup" are done, the installer and `craft-a-server update` refuse every release by design.
+Maintainer guide. Status: the GitHub repository exists, releases v0.0.1 to v0.0.5 have been tagged, and the release public key is committed in `deploy/release-pubkey.pub`. The "One-time setup" below is kept as a reference for a new fork or a key rotation; the signing secrets and the `release-signing` environment live in GitHub, so check them there. Without a valid key and signed release, the installer and `craft-a-server update` refuse every release by design.
 
 ## What a release is
 
@@ -111,4 +111,4 @@ Someone who skips from before N to after N+1 has an updater that does not know t
 
 Tested locally (WSL Debian 13): `package.sh` determinism, `sign.sh` with an encrypted key from environment variables (right password, wrong password, key not in the repository file, placeholder file), `sync-pubkey.sh`, shellcheck on all scripts, YAML parse of both workflows, cargo-cyclonedx 0.5.9 output, the Rust verifier against signatures produced by the real `minisign` 0.12 tool.
 
-Not tested: the workflows on GitHub (no remote), the `ubuntu-22.04-arm` build, `gh release create`, the SBOM step inside CI, a build on a runner image with glibc 2.35 actually starting on Debian 12, and anything involving a real signing key.
+Not tested here (this section predates the first GitHub releases and was not re-verified): the `ubuntu-22.04-arm` build, `gh release create`, the SBOM step inside CI, a build on a runner image with glibc 2.35 actually starting on Debian 12, and anything involving a real signing key.

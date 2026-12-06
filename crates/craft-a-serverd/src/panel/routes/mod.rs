@@ -166,6 +166,12 @@ where
             Access::Session,
             post(players::kick::<R, P>),
         )
+        .add("/players/op", Access::Session, post(players::op::<R, P>))
+        .add(
+            "/players/deop",
+            Access::Session,
+            post(players::deop::<R, P>),
+        )
         .add("/logs", Access::Session, get(screens::logs_page))
         .add(
             "/logs/tail",

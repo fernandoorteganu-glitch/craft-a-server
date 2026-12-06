@@ -243,6 +243,8 @@ async fn state_changing_routes_do_not_answer_get() -> TestResult {
         "/players/whitelist/add",
         "/players/whitelist/remove",
         "/players/kick",
+        "/players/op",
+        "/players/deop",
     ] {
         let res = get(&h, &s, path).await;
         assert_eq!(res.status, StatusCode::METHOD_NOT_ALLOWED, "{path}");
@@ -768,6 +770,8 @@ async fn only_valid_names_reach_the_console_and_only_whitelisted_commands() -> T
             "/players/whitelist/add",
             "/players/whitelist/remove",
             "/players/kick",
+            "/players/op",
+            "/players/deop",
         ] {
             let res = post(&h, &s, path, &format!("name={bad}")).await;
             assert_eq!(res.status, StatusCode::SEE_OTHER, "{path} {bad}");
@@ -790,13 +794,17 @@ async fn only_valid_names_reach_the_console_and_only_whitelisted_commands() -> T
     post(&h, &s, "/players/whitelist/add", "name=Steve_1").await;
     post(&h, &s, "/players/kick", "name=Alex").await;
     post(&h, &s, "/players/whitelist/remove", "name=Steve_1").await;
+    post(&h, &s, "/players/op", "name=Alex").await;
+    post(&h, &s, "/players/deop", "name=Alex").await;
     let sent: Vec<String> = rcon_commands(&h).split_off(before);
     assert_eq!(
         sent,
         vec![
             "whitelist add Steve_1",
             "kick Alex",
-            "whitelist remove Steve_1"
+            "whitelist remove Steve_1",
+            "op Alex",
+            "deop Alex"
         ]
     );
     // Each name is exactly the allowed shape.
@@ -830,6 +838,32 @@ async fn the_players_page_lists_the_whitelist_escaped() -> TestResult {
             && page.contains("action=\"/players/whitelist/remove\"")
     );
     assert!(page.contains("pattern=\"[A-Za-z0-9_]{3,16}\""));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn the_players_page_marks_admins_and_offers_the_right_button() -> TestResult {
+    let (h, _dir) = screens_harness(|_| {});
+    let s = h.pair("Pixel").await;
+    create_and_start(&h, &s).await;
+    let id = h.svc.list_servers()?.remove(0).id;
+    let ops = h.svc.data_dir(&id).join("ops.json");
+    std::fs::create_dir_all(ops.parent().ok_or("no parent")?)?;
+    std::fs::write(&ops, r#"[{"uuid":"u","name":"alice","level":4}]"#)?;
+    h.svc.rt.set_rcon_reply(
+        "whitelist list",
+        "There are 2 whitelisted players: Alice, Bob_1",
+    );
+    let page = get(&h, &s, "/players").await.text();
+    // Alice (matched case-insensitively) can only be demoted, Bob only promoted.
+    assert_eq!(
+        page.matches("action=\"/players/deop\"").count(),
+        1,
+        "{page}"
+    );
+    assert_eq!(page.matches("action=\"/players/op\"").count(), 1, "{page}");
+    assert!(page.contains("Admin"), "{page}");
     Ok(())
 }
 

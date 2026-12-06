@@ -12,7 +12,7 @@ use super::util::{first_server, redirect, require_server};
 use crate::lifecycle::{Console, ServiceError, StatusProbe, player_name};
 use crate::panel::error::PanelError;
 use crate::panel::mapping::service_error_text;
-use crate::panel::views::{PlayersBody, clean_reply, parse_whitelist};
+use crate::panel::views::{PlayerRow, PlayersBody, clean_reply, parse_whitelist};
 use crate::panel::{AuthSession, PanelState, pages, strings as s};
 use crate::runtime::ContainerRuntime;
 use craft_a_server_core::model::ServerState;
@@ -36,7 +36,16 @@ where
             .console(&row.id, &Console::WhitelistList)
             .await
         {
-            Ok(reply) => players = parse_whitelist(&reply),
+            Ok(reply) => {
+                let ops = state.service().operators(&row.id);
+                players = parse_whitelist(&reply)
+                    .into_iter()
+                    .map(|name| PlayerRow {
+                        admin: ops.iter().any(|o| o.eq_ignore_ascii_case(&name)),
+                        name,
+                    })
+                    .collect();
+            }
             Err(e) => tracing::warn!(error = %e, "could not read the whitelist"),
         }
     }
@@ -132,4 +141,28 @@ where
     P: StatusProbe + 'static,
 {
     run(&state, &form, Console::Kick, s::PLAYERS_KICKED).await
+}
+
+pub async fn op<R, P>(
+    State(state): State<PanelState<R, P>>,
+    _session: AuthSession,
+    Form(form): Form<NameForm>,
+) -> Result<Response, PanelError>
+where
+    R: ContainerRuntime + 'static,
+    P: StatusProbe + 'static,
+{
+    run(&state, &form, Console::Op, s::PLAYERS_OPPED).await
+}
+
+pub async fn deop<R, P>(
+    State(state): State<PanelState<R, P>>,
+    _session: AuthSession,
+    Form(form): Form<NameForm>,
+) -> Result<Response, PanelError>
+where
+    R: ContainerRuntime + 'static,
+    P: StatusProbe + 'static,
+{
+    run(&state, &form, Console::Deop, s::PLAYERS_DEOPPED).await
 }

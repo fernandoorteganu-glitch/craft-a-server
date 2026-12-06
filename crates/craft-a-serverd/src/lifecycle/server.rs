@@ -331,6 +331,39 @@ impl<R: ContainerRuntime, P: StatusProbe> Service<R, P> {
         }
         Ok(self.rt.rcon(id, &command.to_rcon()?).await?)
     }
+
+    /// Names of the server's operators (admins), read from its `ops.json`.
+    /// A missing or unreadable file means nobody is shown as an admin.
+    pub fn operators(&self, id: &str) -> Vec<String> {
+        let path = self.data_dir(id).join("ops.json");
+        let too_big = std::fs::metadata(&path).map_or(true, |m| m.len() > MAX_OPS_BYTES);
+        if too_big {
+            return Vec::new();
+        }
+        std::fs::read_to_string(&path)
+            .map(|text| parse_operators(&text))
+            .unwrap_or_default()
+    }
+}
+
+/// `ops.json` is small; anything bigger is ignored rather than loaded.
+const MAX_OPS_BYTES: u64 = 1024 * 1024;
+
+/// Valid player names out of the text of an `ops.json` (a JSON array of
+/// objects with a `name`). Anything else is dropped.
+pub fn parse_operators(text: &str) -> Vec<String> {
+    #[derive(serde::Deserialize)]
+    struct Entry {
+        name: String,
+    }
+    let Ok(entries) = serde_json::from_str::<Vec<Entry>>(text) else {
+        return Vec::new();
+    };
+    entries
+        .into_iter()
+        .map(|e| e.name)
+        .filter(|n| player_name(n).is_ok())
+        .collect()
 }
 
 /// The closed set of console commands the panel may send (no free text).
@@ -339,6 +372,8 @@ pub enum Console {
     WhitelistAdd(String),
     WhitelistRemove(String),
     Kick(String),
+    Op(String),
+    Deop(String),
     WhitelistList,
 }
 
@@ -348,6 +383,8 @@ impl Console {
             Console::WhitelistAdd(n) => format!("whitelist add {}", player_name(n)?),
             Console::WhitelistRemove(n) => format!("whitelist remove {}", player_name(n)?),
             Console::Kick(n) => format!("kick {}", player_name(n)?),
+            Console::Op(n) => format!("op {}", player_name(n)?),
+            Console::Deop(n) => format!("deop {}", player_name(n)?),
             Console::WhitelistList => "whitelist list".to_owned(),
         })
     }
