@@ -27,7 +27,19 @@
 <form method="post" action="/players/op">{{ m::csrf_field(csrf_token) }}<input type="hidden" name="name" value="{{ p.name }}"><button type="submit" class="btn btn-secondary">{{ crate::panel::strings::PLAYERS_OP }}</button></form>
 {% endif %}
 <form method="post" action="/players/deop">{{ m::csrf_field(csrf_token) }}<input type="hidden" name="name" value="{{ p.name }}"><button type="submit" class="btn btn-secondary">{{ crate::panel::strings::PLAYERS_DEOP }}</button></form>
+<form method="post" action="/players/ban">{{ m::csrf_field(csrf_token) }}<input type="hidden" name="name" value="{{ p.name }}"><button type="submit" class="btn btn-secondary">{{ crate::panel::strings::PLAYERS_BAN }}</button></form>
 <form method="post" action="/players/whitelist/remove">{{ m::csrf_field(csrf_token) }}<input type="hidden" name="name" value="{{ p.name }}"><button type="submit" class="btn btn-secondary">{{ crate::panel::strings::PLAYERS_REMOVE }}</button></form>
+</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% if !banned.is_empty() %}
+<h2>{{ crate::panel::strings::PLAYERS_BANNED }}</h2>
+<ul class="list">
+{% for b in banned %}
+<li class="row">
+<div class="grow"><strong>{{ b }}</strong></div>
+<form method="post" action="/players/unban">{{ m::csrf_field(csrf_token) }}<input type="hidden" name="name" value="{{ b }}"><button type="submit" class="btn btn-secondary">{{ crate::panel::strings::PLAYERS_UNBAN }}</button></form>
 </li>
 {% endfor %}
 </ul>

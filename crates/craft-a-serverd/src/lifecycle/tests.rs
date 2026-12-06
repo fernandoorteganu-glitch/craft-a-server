@@ -374,6 +374,46 @@ async fn op_and_deop_send_their_commands_and_validate_names() -> TestResult {
 }
 
 #[tokio::test]
+async fn ban_and_pardon_send_their_commands_and_validate_names() -> TestResult {
+    let h = harness();
+    let id = running_server(&h).await?;
+    h.svc
+        .console(&id, &Console::Ban("Griefer_9".into()))
+        .await?;
+    h.svc
+        .console(&id, &Console::Pardon("Griefer_9".into()))
+        .await?;
+    let sent = commands(&h.rt);
+    assert!(sent.contains(&"ban Griefer_9".to_owned()));
+    assert!(sent.contains(&"pardon Griefer_9".to_owned()));
+    let before = sent.len();
+    for bad in ["", "ab", "a b", "x; stop", "name\n", "waytoolongname_12345"] {
+        assert!(h.svc.console(&id, &Console::Ban(bad.into())).await.is_err());
+        assert!(
+            h.svc
+                .console(&id, &Console::Pardon(bad.into()))
+                .await
+                .is_err()
+        );
+    }
+    assert_eq!(commands(&h.rt).len(), before, "no bad name may reach RCON");
+    Ok(())
+}
+
+#[tokio::test]
+async fn banned_players_come_from_banned_players_json() -> TestResult {
+    let h = harness();
+    let row = h.svc.create_server("A", "26.3", true).await?;
+    assert!(h.svc.banned(&row.id).is_empty(), "no file yet");
+    write(
+        &h.svc.data_dir(&row.id).join("banned-players.json"),
+        r#"[{"uuid":"u","name":"Griefer_9","reason":"x"},{"uuid":"v","name":"no way!"}]"#,
+    )?;
+    assert_eq!(h.svc.banned(&row.id), vec!["Griefer_9"]);
+    Ok(())
+}
+
+#[tokio::test]
 async fn operators_come_from_ops_json_and_bad_files_mean_nobody() -> TestResult {
     let h = harness();
     let row = h.svc.create_server("A", "26.3", true).await?;

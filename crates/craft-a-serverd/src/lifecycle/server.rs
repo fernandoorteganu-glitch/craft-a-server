@@ -335,23 +335,33 @@ impl<R: ContainerRuntime, P: StatusProbe> Service<R, P> {
     /// Names of the server's operators (admins), read from its `ops.json`.
     /// A missing or unreadable file means nobody is shown as an admin.
     pub fn operators(&self, id: &str) -> Vec<String> {
-        let path = self.data_dir(id).join("ops.json");
+        self.names_in(id, "ops.json")
+    }
+
+    /// Names of the banned players, read from `banned-players.json`.
+    pub fn banned(&self, id: &str) -> Vec<String> {
+        self.names_in(id, "banned-players.json")
+    }
+
+    fn names_in(&self, id: &str, file: &str) -> Vec<String> {
+        let path = self.data_dir(id).join(file);
         let too_big = std::fs::metadata(&path).map_or(true, |m| m.len() > MAX_OPS_BYTES);
         if too_big {
             return Vec::new();
         }
         std::fs::read_to_string(&path)
-            .map(|text| parse_operators(&text))
+            .map(|text| parse_names(&text))
             .unwrap_or_default()
     }
 }
 
-/// `ops.json` is small; anything bigger is ignored rather than loaded.
+/// These lists are small; anything bigger is ignored rather than loaded.
 const MAX_OPS_BYTES: u64 = 1024 * 1024;
 
-/// Valid player names out of the text of an `ops.json` (a JSON array of
-/// objects with a `name`). Anything else is dropped.
-pub fn parse_operators(text: &str) -> Vec<String> {
+/// Valid player names out of the text of an `ops.json` or
+/// `banned-players.json` (a JSON array of objects with a `name`). Anything
+/// else is dropped.
+pub fn parse_names(text: &str) -> Vec<String> {
     #[derive(serde::Deserialize)]
     struct Entry {
         name: String,
@@ -374,6 +384,8 @@ pub enum Console {
     Kick(String),
     Op(String),
     Deop(String),
+    Ban(String),
+    Pardon(String),
     WhitelistList,
 }
 
@@ -385,6 +397,8 @@ impl Console {
             Console::Kick(n) => format!("kick {}", player_name(n)?),
             Console::Op(n) => format!("op {}", player_name(n)?),
             Console::Deop(n) => format!("deop {}", player_name(n)?),
+            Console::Ban(n) => format!("ban {}", player_name(n)?),
+            Console::Pardon(n) => format!("pardon {}", player_name(n)?),
             Console::WhitelistList => "whitelist list".to_owned(),
         })
     }

@@ -114,6 +114,10 @@ pub enum Cmd {
     Op { id: String, player: String },
     /// Remove operator (admin) rights from a player.
     Deop { id: String, player: String },
+    /// Ban a player from a running server.
+    Ban { id: String, player: String },
+    /// Lift a player's ban.
+    Unban { id: String, player: String },
     /// Print versions, server states and recent events.
     Diagnose,
     /// Show a one-time code to pair a phone with the web panel.
@@ -292,6 +296,8 @@ impl Cmd {
             Cmd::Kick { id, player } => console(id, ConsoleAction::Kick, player),
             Cmd::Op { id, player } => console(id, ConsoleAction::Op, player),
             Cmd::Deop { id, player } => console(id, ConsoleAction::Deop, player),
+            Cmd::Ban { id, player } => console(id, ConsoleAction::Ban, player),
+            Cmd::Unban { id, player } => console(id, ConsoleAction::Unban, player),
             Cmd::Diagnose => Command::Diagnose {},
             Cmd::Pair => Command::Pair {},
             Cmd::Devices { action } => match action {
@@ -606,6 +612,16 @@ mod tests {
             parse(&["deop", "s1", "Steve"])?.command.to_command(),
             want(ConsoleAction::Deop, Some("Steve"))
         );
+        assert_eq!(
+            parse(&["ban", "s1", "Steve"])?.command.to_command(),
+            want(ConsoleAction::Ban, Some("Steve"))
+        );
+        assert_eq!(
+            parse(&["unban", "s1", "Steve"])?.command.to_command(),
+            want(ConsoleAction::Unban, Some("Steve"))
+        );
+        assert!(parse(&["ban", "s1"]).is_err());
+        assert!(parse(&["unban", "s1"]).is_err());
         assert!(parse(&["whitelist", "add", "s1"]).is_err());
         assert!(parse(&["kick", "s1"]).is_err());
         assert!(parse(&["op", "s1"]).is_err());

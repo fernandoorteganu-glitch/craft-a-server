@@ -30,6 +30,7 @@ where
         .as_ref()
         .is_some_and(|row| row.state == ServerState::Running);
     let mut players = Vec::new();
+    let mut banned = Vec::new();
     if let (true, Some(row)) = (running, &server) {
         match state
             .service()
@@ -49,11 +50,17 @@ where
             Err(e) => tracing::warn!(error = %e, "could not read the whitelist"),
         }
     }
+    if let (true, Some(row)) = (running, &server) {
+        banned = state.service().banned(&row.id);
+        banned.sort_by_key(|n| n.to_ascii_lowercase());
+        banned.dedup();
+    }
     let body = PlayersBody {
         banner: state.activity().banner(state.core().now()),
         csrf_token: &session.csrf_token,
         running,
         players,
+        banned,
     };
     Ok(pages::screen(s::PLAYERS_TITLE, "players", &session, &body)?.into_response())
 }
@@ -141,6 +148,30 @@ where
     P: StatusProbe + 'static,
 {
     run(&state, &form, Console::Kick, s::PLAYERS_KICKED).await
+}
+
+pub async fn ban<R, P>(
+    State(state): State<PanelState<R, P>>,
+    _session: AuthSession,
+    Form(form): Form<NameForm>,
+) -> Result<Response, PanelError>
+where
+    R: ContainerRuntime + 'static,
+    P: StatusProbe + 'static,
+{
+    run(&state, &form, Console::Ban, s::PLAYERS_BANNED_NOW).await
+}
+
+pub async fn unban<R, P>(
+    State(state): State<PanelState<R, P>>,
+    _session: AuthSession,
+    Form(form): Form<NameForm>,
+) -> Result<Response, PanelError>
+where
+    R: ContainerRuntime + 'static,
+    P: StatusProbe + 'static,
+{
+    run(&state, &form, Console::Pardon, s::PLAYERS_UNBANNED).await
 }
 
 pub async fn op<R, P>(

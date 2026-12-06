@@ -188,6 +188,7 @@ pub struct PlayersBody<'a> {
     pub csrf_token: &'a str,
     pub running: bool,
     pub players: Vec<PlayerRow>,
+    pub banned: Vec<String>,
 }
 
 /// One listed player and whether they are an operator (admin).

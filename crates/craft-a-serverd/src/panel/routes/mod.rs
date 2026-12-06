@@ -166,6 +166,12 @@ where
             Access::Session,
             post(players::kick::<R, P>),
         )
+        .add("/players/ban", Access::Session, post(players::ban::<R, P>))
+        .add(
+            "/players/unban",
+            Access::Session,
+            post(players::unban::<R, P>),
+        )
         .add("/players/op", Access::Session, post(players::op::<R, P>))
         .add(
             "/players/deop",

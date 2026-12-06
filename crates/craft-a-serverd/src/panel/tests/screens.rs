@@ -245,6 +245,8 @@ async fn state_changing_routes_do_not_answer_get() -> TestResult {
         "/players/kick",
         "/players/op",
         "/players/deop",
+        "/players/ban",
+        "/players/unban",
     ] {
         let res = get(&h, &s, path).await;
         assert_eq!(res.status, StatusCode::METHOD_NOT_ALLOWED, "{path}");
@@ -772,6 +774,8 @@ async fn only_valid_names_reach_the_console_and_only_whitelisted_commands() -> T
             "/players/kick",
             "/players/op",
             "/players/deop",
+            "/players/ban",
+            "/players/unban",
         ] {
             let res = post(&h, &s, path, &format!("name={bad}")).await;
             assert_eq!(res.status, StatusCode::SEE_OTHER, "{path} {bad}");
@@ -796,6 +800,8 @@ async fn only_valid_names_reach_the_console_and_only_whitelisted_commands() -> T
     post(&h, &s, "/players/whitelist/remove", "name=Steve_1").await;
     post(&h, &s, "/players/op", "name=Alex").await;
     post(&h, &s, "/players/deop", "name=Alex").await;
+    post(&h, &s, "/players/ban", "name=Alex").await;
+    post(&h, &s, "/players/unban", "name=Alex").await;
     let sent: Vec<String> = rcon_commands(&h).split_off(before);
     assert_eq!(
         sent,
@@ -804,7 +810,9 @@ async fn only_valid_names_reach_the_console_and_only_whitelisted_commands() -> T
             "kick Alex",
             "whitelist remove Steve_1",
             "op Alex",
-            "deop Alex"
+            "deop Alex",
+            "ban Alex",
+            "pardon Alex"
         ]
     );
     // Each name is exactly the allowed shape.
@@ -864,6 +872,26 @@ async fn the_players_page_marks_admins_and_offers_the_right_button() -> TestResu
     );
     assert_eq!(page.matches("action=\"/players/op\"").count(), 1, "{page}");
     assert!(page.contains("Admin"), "{page}");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn the_players_page_lists_banned_players_with_an_unban_button() -> TestResult {
+    let (h, _dir) = screens_harness(|_| {});
+    let s = h.pair("Pixel").await;
+    create_and_start(&h, &s).await;
+    let id = h.svc.list_servers()?.remove(0).id;
+    let file = h.svc.data_dir(&id).join("banned-players.json");
+    std::fs::create_dir_all(file.parent().ok_or("no parent")?)?;
+    std::fs::write(
+        &file,
+        r#"[{"uuid":"u","name":"Griefer_9","reason":"<script>x</script>"}]"#,
+    )?;
+    let page = get(&h, &s, "/players").await.text();
+    assert!(page.contains("Griefer_9"), "{page}");
+    assert!(page.contains("action=\"/players/unban\""), "{page}");
+    assert!(!page.contains("<script>x"), "{page}");
     Ok(())
 }
 

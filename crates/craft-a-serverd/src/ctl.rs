@@ -632,6 +632,8 @@ fn console_command(action: ConsoleAction, player: Option<String>) -> Result<Cons
         ConsoleAction::Kick => Console::Kick(need(player)?),
         ConsoleAction::Op => Console::Op(need(player)?),
         ConsoleAction::Deop => Console::Deop(need(player)?),
+        ConsoleAction::Ban => Console::Ban(need(player)?),
+        ConsoleAction::Unban => Console::Pardon(need(player)?),
         ConsoleAction::WhitelistList => Console::WhitelistList,
     })
 }
